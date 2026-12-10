@@ -6,7 +6,7 @@
   - Files: `Reloader::ReportRetired` in `src/reload.cpp`, `Watcher::UnmountWhenCollected` in `src/main.cpp`; output in the game's `Win64\HTReload.leftover.txt`.
   - Done when: after a reload of the FADIA mod every renamed package is collected and the older version is unmounted and deleted.
   - State: with core 0.8.0 the reload itself worked (15:09 on 2026-10-11: dependent material instances reloaded, slot 2 followed, the user saw the change), but 4 old packages stayed alive and `FADIA_2_P` stayed mounted. Core 0.8.1 (commit `2f49348`, deployed) writes the leftover report when that happens.
-  - Needs: the user to do another reload with the FADIA mod.
+  - Needs a FADIA baseline in the current F: install, followed by a reload with a higher-numbered FADIA build under core 0.8.1. Check the reload log and any leftover report.
 - Try a reload after a blueprint change (an added toggle) with the Blackbird mod; see CURRENT_STATE for what is known.
 
 ## Next

@@ -252,3 +252,9 @@
 - `deploy.ps1` and `tools\ask.ps1` now default to the game folder on F; shell and core 0.8.1 were deployed there with the game closed (same hashes as before).
 - Not yet checked: that the bypass finds its pattern in the freshly installed build (`plugins\SigBypasser.log` after the next start).
 - The packager's saved output directory still points at the old path on D.
+
+## 2026-12-10 - Project memory recovery
+
+- Verified the deployed shell 0.7.2 and core 0.8.1 hashes in the F: install against CURRENT_STATE. The most recent source or script commit was `a38aedb` and the most recent core commit was `2f49348`.
+- The 2026-12-09 game log shows core 0.8.1 resolving mount, unmount and garbage collection and reaching `Ready:`. The pak signature helper logged successful initialization that day. The two retained HT Reload logs cover startup, so FADIA reload and leftover reporting still need verification.
+- The current install has `blackbird_P` and the FADIA baseline needs to be restored for the next test. The packager settings now point to the F: install and automatic numbering is off.

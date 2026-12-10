@@ -1,22 +1,23 @@
 # Current State
 
-## HT Reload (2026-10-11)
+## HT Reload (2026-12-10)
 
-- **The complete in-place reload works in the game, and the user confirmed seeing the result.** After a new version is published, mesh, materials, textures and anim blueprint are replaced without a return to login, the old objects are all collected, and the older version is unmounted and deleted.
-- **Deployed in the game folder: shell 0.7.2 and core 0.8.1**, in `F:\Neverness To Everness\Client\WindowsNoEditor\HT\Binaries\Win64`:
-  - shell `HTReload.asi`, SHA256 `BBE39E1BC28EA920C6BAB4D6ADBA91CD299127AF76AACF726A8214903122309A`, copied on 2026-10-11 with the game closed; in use since.
-  - core `HTReload.core.dll` 0.8.1, SHA256 `A524026F4B0AA55008D1504C517460E1009DACF12235BD99A8CC2CF3B766C217`, copied at 17:35 on 2026-10-11 with the game closed. It adds the leftover report to 0.8.0 and has not run in the game yet.
+- **Blackbird passed a complete in-game reload on 2026-10-10.** The new mesh, materials, textures and anim blueprint loaded in place, the old objects were collected, and the older version was unmounted and deleted.
+- **Shell 0.7.2 and core 0.8.1** were redeployed on 2026-11-03 to `F:\Neverness To Everness\Client\WindowsNoEditor\HT\Binaries\Win64`. Both deployed hashes were verified on 2026-12-10.
+  - Shell `HTReload.asi` has SHA256 `BBE39E1BC28EA920C6BAB4D6ADBA91CD299127AF76AACF726A8214903122309A`.
+  - Core `HTReload.core.dll` has SHA256 `A524026F4B0AA55008D1504C517460E1009DACF12235BD99A8CC2CF3B766C217`.
+- **Core 0.8.1 starts in the current install.** The 2026-12-09 `HTReload.log` shows it locating the mount, unmount and garbage collection entries and reaching `Ready:`. A FADIA reload and the new leftover report still need in-game verification.
 - **Core 0.8.0 carried out a reload in the game** (run started 15:07 on 2026-10-11), with the FADIA mod and a slot that changed its material:
   - 9/9 packages renamed and loaded: the 4 of the mod plus 5 material instances of the game that refer to its textures.
   - The log says `Slot 2 of CharacterMesh0 has its dynamic material based on MI_player_039_fadia_a (was MI_player_039_fadia_b)`; 4 dynamic materials reparented (two of them outline materials on `outline_039_cloth`), 4 slots rewritten or reset, 4 array elements rewritten (override materials of a sequence template and the material array of another mesh, `player_039_fadia_tuoyifu`).
   - The user reported the result as fine.
-  - **Not fine: 4 old packages were not collected, so `FADIA_2_P` was not unmounted.** The game was closed before this could be looked at. Something the reload does not reach still holds them; core 0.8.1 writes `HTReload.leftover.txt` in that case, which is what to read after the next reload.
-- Release `v0.8.1` is the latest on GitHub (published 2026-10-11 19:12 at the user's request), pointing at `5fffcd3`, with `HTReload-0.8.1.zip`: the shell and core that are deployed (hashes above) and the README. Its notes say plainly that this core has not run in the game and that old packages stayed alive in the one run of 0.8.0. `v0.7.1` (`07d9329`) and `v0.6.2` (`f22f629`) are still there, with their original attachments.
+  - **Four old packages remained live, keeping `FADIA_2_P` mounted.** The user closed the game before the references could be diagnosed. Core 0.8.1 adds `HTReload.leftover.txt` to report what still holds the old assets after the collection window.
+- Release `v0.8.1` was published on 2026-10-11 at `5fffcd3`. Its `HTReload-0.8.1.zip` contains the shell and core matching the deployed hashes and the README. The release notes describe the 0.8.0 cleanup issue and the verification state at publication.
 - git: `origin` = `https://github.com/loyal37/HT-Reload`, **public** (seen through `gh` on 2026-10-10; the record before that said private, and the visibility was changed by the user, not by the assistant). Whatever is pushed, `.ai-memory` included, is visible to everyone.
-- Latest code commit: `2f49348` (core 0.8.1); 0.8.0 was `c619c5e`.
+- Latest core commit is `2f49348` (0.8.1). Commit `a38aedb` moved the deployment and command scripts' default game path to F:.
 - **Rule from the user: commit after every round of changes.** See the standing constraints in PROJECT_OVERVIEW.
 - The git identity on this machine was corrected on 2026-10-11 at the user's request: the global email had been `loyal37@github.com`, which GitHub links to no account, and is now `loyal37@users.noreply.github.com`. Commits before `c619c5e` in this repository carry the old address and show no contributor.
-- Mod folders: `Blackbird Judgment Bunny 1.1` holds `blackbird_6_P`; `FADIA` holds `FADIA_2_P` and `FADIA_3_P` (the user removed the others between runs).
+- The 2026-12-10 mod inventory found `blackbird_P` under `Blackbird Judgment Bunny 1.1`. A FADIA baseline needs to be restored to the current mod folder for the next test.
 
 ## The FADIA test of 2026-10-11 (core 0.7.2, run started 12:31, PID 27288)
 
@@ -60,7 +61,7 @@ Write operations in the run started 17:19 (PID 37696), all successful:
 - The range of name ids (up to block 444 at the time, about 0x1BD0000) overlaps low heap addresses, and objects really are allocated that low (0x1755b80, for example). It happened in testing: the name fields (+0x18) of two `WorldPartitionRuntimeLevelStreamingCell` objects equalled the addresses of `HorizontalBox_33` and `HorizontalBox_36` in the mod's panel. Nothing was written then, because the targets were not top-level assets. Core 0.6.1 added the guard; see DECISIONS.
 - The mod's toggle logic lives in the anim blueprint; the save class restores its state and the panel only displays and forwards (from the project memory of `D:\ueproject\HT`).
 
-## Engine facts confirmed in the game
+## Engine facts measured in the October 2026 sessions
 
 - Locating, mounting and collection requests all work. Collection entry RVA `0x4406bd0`.
 - Object system: name pool Blocks RVA `0xfa36e10`; object table RVA `0xfb1af80`, 0x18-byte items; class size field at offset 0x58; GEngine global RVA `0xfcc6d90`. The object table only exists once the window has appeared.
@@ -81,14 +82,14 @@ Write operations in the run started 17:19 (PID 37696), all successful:
 ## The packager's automatic numbering (2026-10-10, packager 2.6)
 
 - The packager is a separate repository: `D:\Neverness to Everness Mod Loader\cook\packager` (WPF, .NET 8; `build.ps1` produces `NTE-Mod-Packager.exe` in the repository root, and that exe is tracked).
-- A checkbox for automatic numbering was added, off by default and remembered. It was switched on in the user's own settings (`AutoNumber: true` in `%LOCALAPPDATA%\NTE Mod Packager\settings.json`).
+- The packager remembers the automatic numbering checkbox. On 2026-12-10, `%LOCALAPPDATA%\NTE Mod Packager\settings.json` had `AutoNumber` set to `false` and pointed to `Paks\MOD\Elyms Rosemary 1.0` on F:.
 - Rule (`src/NteModPackager/Services/OutputNaming.cs`): the name is typed as before; the output name is one more than the highest number the output directory holds for the same mod, and a number typed into the name is only a starting point. `blackbird_5_P` gives `blackbird_6_P` when 5 exists; `blackbird_P` starts at 1. A name not ending in `_P` is not numbered. The name is settled before the container is generated.
 - Verified with `dotnet run --project tests/NteModPackager.Smoke -- naming` and with one real build driven through UI automation into a scratch output directory. The user has since packaged `blackbird_6_P` into the game folder with it.
 - Local commit `de16cb0`, not pushed (a push would update the exe in the public repository, which the user has not asked for).
 
 ## Next step
 
-1. After the user's next reload, read `HTReload.leftover.txt` to find what keeps the 4 old FADIA packages alive.
+1. Start the game with a FADIA baseline in the current mod folder and load the FADIA assets. Publish a higher-numbered FADIA build and inspect `HTReload.log` and any `HTReload.leftover.txt` to find which references keep the old packages alive if cleanup stalls.
 2. The user asked whether their toggle blueprint and panel reload. What the Blackbird reloads show: the four blueprint packages were reloaded every time, the engine made a new anim instance from the new class, and the dynamic materials of the 14 cloth slots were rebuilt right after, which the FADIA mod (no blueprint) does not show, so that was the mod's own toggle logic running again. A reload with a changed blueprint, or with the panel open or opened earlier in the session, has still not been tried; the user was asked to test with an added toggle.
 3. If the user finds effects wrong on the body, deal with the two body1 slots that have no dynamic material (`PrimitiveComponent.CreateDynamicMaterialInstance` after the mesh reset could add them, once it is clear whether the game's own bookkeeping accepts them).
 
