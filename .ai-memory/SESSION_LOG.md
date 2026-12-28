@@ -270,3 +270,9 @@
 - Tested code `748d5a9` at repository revision `dba27ba589a9b05d1dbe507df2ccb29dc0962798` via the configured stdio MCP server. The local player and controller resolved to Lacrimosa. The visible body held 24 distinct dynamic materials based on 12 material instances. Every direct parent matched its mesh slot. Slots 15 and 21 were hidden on both reads.
 - Ten tools returned usable results. USMAP v4 parsed with 30,621 structs, 4,646 enums and one skipped type. Custom versions returned 110 entries on retry. Texture and static mesh export both stopped before readback. See KNOWN_ISSUES.
 - Saved local reports in the ignored exports directory. No reload, redeployment or game file changes. Next verify the two private asset layouts and the first scan timeout.
+
+## 2026-12-28 - Lacrimosa panel and slot verification
+
+- Follow-up to `3604eec977884a559e635c62ebce2825e9e064d5`. The user prioritized mod troubleshooting. The scan found 12 complete bundles with no reported collisions. Lacrimosa had 26 indexed package IDs. All 13 color references matched the corresponding live material slots.
+- The user toggled Bag and restored it in the open world. Across 270 read-only samples there were no read errors. The panel target pointed to the controlled character's post-process instance. Bag went from 0 to 1 and back to 0. Only slot 17 changed its hidden flag, while slots 15 and 21 remained hidden. The slot 17 material instance stayed bound throughout.
+- This verifies panel targeting and slot tracking for the observed instance. Hotkeys, other scenes and other characters were outside this test. No changes to game files or plugin code.

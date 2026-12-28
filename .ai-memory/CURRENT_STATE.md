@@ -91,7 +91,7 @@ Write operations in the run started 17:19 (PID 37696), all successful:
 
 ## Next step
 
-Verify HT-specific texture and static mesh layouts before retrying exports. Check timeouts during the first custom version scan. The existing reload follow-ups are separate.
+Prioritize mod diagnosis. Identify the controlled instance by its owner and full package path, then compare the active post-process instance, panel target, material bindings, slot visibility and texture overrides. Six loaded panel classes shared a short name in the live test. The user has no need for asset export. The existing reload follow-ups are separate.
 
 1. Start the game with a FADIA baseline in the current mod folder and load the FADIA assets. Publish a higher-numbered FADIA build and inspect `HTReload.log` and any `HTReload.leftover.txt` to find which references keep the old packages alive if cleanup stalls.
 2. The user asked whether their toggle blueprint and panel reload. What the Blackbird reloads show: the four blueprint packages were reloaded every time, the engine made a new anim instance from the new class, and the dynamic materials of the 14 cloth slots were rebuilt right after, which the FADIA mod (no blueprint) does not show, so that was the mod's own toggle logic running again. A reload with a changed blueprint, or with the panel open or opened earlier in the session, has still not been tried; the user was asked to test with an added toggle.

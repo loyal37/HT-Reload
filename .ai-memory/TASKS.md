@@ -11,7 +11,7 @@
 
 ## Next
 
-- Validate the HT texture resource and static mesh LOD layouts and guard against reading reflected fields as private resource pointers. Verify actual texture and static mesh files on a live build.
+- For mod bug reports, trace the selected character through its mesh and post-process instance. Compare the panel target, toggle values, hidden slots and dynamic material references across the reported change.
 - Check the initial custom version scan timeout, its effect on other requests, and the skipped type warning in the live mapping dump.
 
 - The packager's automatic numbering is done (see Completed). The commit is local to the packager's repository and not pushed; waiting for the user.
@@ -21,6 +21,7 @@
 
 ## Pending
 
+- Asset export is out of scope per the user. Keep the two layout failures documented and avoid further readback attempts until the layouts are validated.
 - Shelved: instant texture refresh through re-streaming. The complete reload covers it.
 - Optional: a configuration file (switch for the automatic reload, sounds, watched directory, length of the collection window).
 - Optional: when NTE Bridge is used later, hook publishing under a new name into the bridge's `_publish_outputs` (`NTE bridge/blender_addon/nte_bridge/packaging.py`).

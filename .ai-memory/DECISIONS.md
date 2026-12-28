@@ -211,3 +211,8 @@
 - The user requested analysis and asset tools only. The local MCP pipe admits status and package inventory queries, object diagnostics and bounded CPU and D3D12 reads. It never forwards requests to the command file handler.
 - Reuse HT's object and property discovery and supply detected item packing, array and struct offsets to the Python reader. Use the local UE 5.6.1 stock version reference.
 - Startup entries reflect watcher assumptions. Package IDs come from export chunks because virtual directory names sometimes differ from runtime paths.
+
+## 2026-12-28 - Prioritize live mod diagnosis
+
+- The user wants to investigate mod issues and does not need asset export. Keep the initial export findings for reference. No change to the installed tools was requested.
+- Resolve panel bindings through object references. Multiple loaded mods can use the same widget class name under different paths.
