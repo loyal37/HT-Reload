@@ -125,3 +125,7 @@
 
 - Symptom: `vcvars64.bat` prints a line when it cannot find `vswhere.exe` by itself.
 - Handling: `build.ps1` discards all output of `vcvars64.bat`; the build is not affected.
+
+## Live HT asset inspection awaits verification
+
+The local stand-in validates reflection, mapping output, the pipe protocol and core replacement. The D3D12 WARP test covers buffer and texture copies. Live HT's private texture, static mesh and renderer layouts remain unverified. The custom version table is a stock reference subset. Unknown GUIDs may come from stock plugins.

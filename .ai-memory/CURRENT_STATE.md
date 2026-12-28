@@ -1,20 +1,21 @@
 # Current State
 
-## HT Reload (2026-12-10)
+## HT Reload (2026-12-28)
 
 - **Blackbird passed a complete in-game reload on 2026-10-10.** The new mesh, materials, textures and anim blueprint loaded in place, the old objects were collected, and the older version was unmounted and deleted.
-- **Shell 0.7.2 and core 0.8.1** were redeployed on 2026-11-03 to `F:\Neverness To Everness\Client\WindowsNoEditor\HT\Binaries\Win64`. Both deployed hashes were verified on 2026-12-10.
-  - Shell `HTReload.asi` has SHA256 `BBE39E1BC28EA920C6BAB4D6ADBA91CD299127AF76AACF726A8214903122309A`.
-  - Core `HTReload.core.dll` has SHA256 `A524026F4B0AA55008D1504C517460E1009DACF12235BD99A8CC2CF3B766C217`.
-- **Core 0.8.1 starts in the current install.** The 2026-12-09 `HTReload.log` shows it locating the mount, unmount and garbage collection entries and reaching `Ready:`. A FADIA reload and the new leftover report still need in-game verification.
+- **Core 0.9.0** (`748d5a9`) is installed in `F:\Neverness To Everness\Client\WindowsNoEditor\HT\Binaries\Win64` with the existing 0.7.2 shell. The previous core is backed up outside the game in `E:\HT Reload\backups\HTReload-20261228-174500\HTReload.core.dll`.
+  - Shell SHA256 `BBE39E1BC28EA920C6BAB4D6ADBA91CD299127AF76AACF726A8214903122309A`
+  - Core SHA256 `B37E06C02814B2868318E790B001EAB698765BE867DA8A0155F4667B78656577`
+- The project-scoped `ht-reload` MCP server has 12 inspection and export tools. The user excluded SPReload's reload and mod management features. The watcher and command file remain independent.
+- Passed 57 Python tests, host integration before and after core replacement, and D3D12 WARP readback. Offline inspection found 12 bundles, 583 file entries and 312 package IDs. Live HT has not been tested with 0.9.0 yet.
 - **Core 0.8.0 carried out a reload in the game** (run started 15:07 on 2026-10-11), with the FADIA mod and a slot that changed its material:
   - 9/9 packages renamed and loaded: the 4 of the mod plus 5 material instances of the game that refer to its textures.
   - The log says `Slot 2 of CharacterMesh0 has its dynamic material based on MI_player_039_fadia_a (was MI_player_039_fadia_b)`; 4 dynamic materials reparented (two of them outline materials on `outline_039_cloth`), 4 slots rewritten or reset, 4 array elements rewritten (override materials of a sequence template and the material array of another mesh, `player_039_fadia_tuoyifu`).
   - The user reported the result as fine.
   - **Four old packages remained live, keeping `FADIA_2_P` mounted.** The user closed the game before the references could be diagnosed. Core 0.8.1 adds `HTReload.leftover.txt` to report what still holds the old assets after the collection window.
-- Release `v0.8.1` was published on 2026-10-11 at `5fffcd3`. Its `HTReload-0.8.1.zip` contains the shell and core matching the deployed hashes and the README. The release notes describe the 0.8.0 cleanup issue and the verification state at publication.
+- Release `v0.8.1` was published on 2026-10-11 at `5fffcd3`. Its `HTReload-0.8.1.zip` contains the shell and core as deployed before the MCP update, plus the README. The release notes describe the 0.8.0 cleanup issue and the verification state at publication.
 - git: `origin` = `https://github.com/loyal37/HT-Reload`, **public** (seen through `gh` on 2026-10-10; the record before that said private, and the visibility was changed by the user, not by the assistant). Whatever is pushed, `.ai-memory` included, is visible to everyone.
-- Latest core commit is `2f49348` (0.8.1). Commit `a38aedb` moved the deployment and command scripts' default game path to F:.
+- Commit `a38aedb` moved the deployment and command scripts' default game path to F:.
 - **Rule from the user: commit after every round of changes.** See the standing constraints in PROJECT_OVERVIEW.
 - The git identity on this machine was corrected on 2026-10-11 at the user's request: the global email had been `loyal37@github.com`, which GitHub links to no account, and is now `loyal37@users.noreply.github.com`. Commits before `c619c5e` in this repository carry the old address and show no contributor.
 - The 2026-12-10 mod inventory found `blackbird_P` under `Blackbird Judgment Bunny 1.1`. A FADIA baseline needs to be restored to the current mod folder for the next test.
@@ -88,6 +89,8 @@ Write operations in the run started 17:19 (PID 37696), all successful:
 - Local commit `de16cb0`, not pushed (a push would update the exe in the public repository, which the user has not asked for).
 
 ## Next step
+
+When the user starts HT, check `ht_status` and the log, locate an active character with `ht_find_objects`, inspect its materials, validate live mappings and try a stable resident texture and static mesh. The existing reload follow-ups are separate.
 
 1. Start the game with a FADIA baseline in the current mod folder and load the FADIA assets. Publish a higher-numbered FADIA build and inspect `HTReload.log` and any `HTReload.leftover.txt` to find which references keep the old packages alive if cleanup stalls.
 2. The user asked whether their toggle blueprint and panel reload. What the Blackbird reloads show: the four blueprint packages were reloaded every time, the engine made a new anim instance from the new class, and the dynamic materials of the 14 cloth slots were rebuilt right after, which the FADIA mod (no blueprint) does not show, so that was the mod's own toggle logic running again. A reload with a changed blueprint, or with the panel open or opened earlier in the session, has still not been tried; the user was asked to test with an added toggle.

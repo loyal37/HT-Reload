@@ -5,11 +5,13 @@
 - Find what keeps old FADIA packages alive after a reload.
   - Files: `Reloader::ReportRetired` in `src/reload.cpp`, `Watcher::UnmountWhenCollected` in `src/main.cpp`; output in the game's `Win64\HTReload.leftover.txt`.
   - Done when: after a reload of the FADIA mod every renamed package is collected and the older version is unmounted and deleted.
-  - State: with core 0.8.0 the reload itself worked (15:09 on 2026-10-11: dependent material instances reloaded, slot 2 followed, the user saw the change), but 4 old packages stayed alive and `FADIA_2_P` stayed mounted. Core 0.8.1 (commit `2f49348`, deployed) writes the leftover report when that happens.
-  - Needs a FADIA baseline in the current F: install, followed by a reload with a higher-numbered FADIA build under core 0.8.1. Check the reload log and any leftover report.
+  - State: with core 0.8.0 the reload itself worked (15:09 on 2026-10-11: dependent material instances reloaded, slot 2 followed, the user saw the change), but 4 old packages stayed alive and `FADIA_2_P` stayed mounted. Core 0.8.1 (commit `2f49348`, previously deployed) writes the leftover report when that happens.
+  - Needs a FADIA baseline in the current F: install, followed by a reload with a higher-numbered FADIA build under the current core. Check the reload log and any leftover report.
 - Try a reload after a blueprint change (an added toggle) with the Blackbird mod; see CURRENT_STATE for what is known.
 
 ## Next
+
+- Verify core 0.9.0 on the user's next HT session. Check live object lookup, class and instance readings, mapping quality, registry detection and resident texture/static mesh exports.
 
 - The packager's automatic numbering is done (see Completed). The commit is local to the packager's repository and not pushed; waiting for the user.
 - Two body material slots have no dynamic material after a reload (see KNOWN_ISSUES). Decide once the user reports whether anything is visibly wrong.
@@ -23,6 +25,8 @@
 - Optional: when NTE Bridge is used later, hook publishing under a new name into the bridge's `_publish_outputs` (`NTE bridge/blender_addon/nte_bridge/packaging.py`).
 
 ## Completed
+
+- Ported 12 read-only asset tools to the local HT project. Built, tested and deployed only the core with a verified backup (2026-12-28).
 
 - 2026-10-10: v0.1.0, sources, build scripts, stand-in host and end-to-end test, deploy script, README, project memory.
 - 2026-10-10: locating and mounting at run time verified in the game.

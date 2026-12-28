@@ -205,3 +205,9 @@
 - Decision: the offsets of `FArrayProperty::Inner` and `FStructProperty::Struct` are not written down; they are found at run time from two properties every UE game has (`MeshComponent.OverrideMaterials`, `SkeletalMesh.Materials`).
 - Reason: same as for the entry points: the game's engine is modified and updates often.
 - Affected: `src/reflect.cpp`.
+
+## 2026-12-28 - Keep the asset MCP interface separate from reload control
+
+- The user requested analysis and asset tools only. The local MCP pipe admits status and package inventory queries, object diagnostics and bounded CPU and D3D12 reads. It never forwards requests to the command file handler.
+- Reuse HT's object and property discovery and supply detected item packing, array and struct offsets to the Python reader. Use the local UE 5.6.1 stock version reference.
+- Startup entries reflect watcher assumptions. Package IDs come from export chunks because virtual directory names sometimes differ from runtime paths.

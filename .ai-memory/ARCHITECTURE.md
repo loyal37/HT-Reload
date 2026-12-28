@@ -13,6 +13,13 @@
 - `.ai-memory/`: persistent project memory.
 - `.codex/skills/project-memory-keeper/`: the skill that maintains this memory.
 
+## MCP diagnostics (core 0.9.0)
+
+- `.codex/config.toml` and `.mcp.json` run `mcp/run_server.py`. The Python package `ht_mcp` provides tools, local archive inspection, reflection, USMAP and export writers.
+- `src/diagnostics.cpp` starts the local per-process named pipe before mount resolution. The watcher publishes a copy of its pak bookkeeping. Inspection uses separate read-only Image and ObjectSystem instances. Reflection finds the array and struct payloads at runtime.
+- `src/pipe_server.cpp` serves up to eight clients. The stop event drains workers and any submitted D3D12 copy before the DLL can unload. Clients check process ID and core generation.
+- `test/mcp_host.py` verifies both core generations through the test host. `test/run.ps1 -Readback` also runs `test/readback.cpp` with D3D12 WARP.
+
 ## Shell and core (v0.4.0)
 
 - The shell is loaded by the ASI loader, stays for the life of the process and only acts inside `HTGame.exe`. It does three things:

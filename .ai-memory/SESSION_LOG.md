@@ -258,3 +258,9 @@
 - Verified the deployed shell 0.7.2 and core 0.8.1 hashes in the F: install against CURRENT_STATE. The most recent source or script commit was `a38aedb` and the most recent core commit was `2f49348`.
 - The 2026-12-09 game log shows core 0.8.1 resolving mount, unmount and garbage collection and reaching `Ready:`. The pak signature helper logged successful initialization that day. The two retained HT Reload logs cover startup, so FADIA reload and leftover reporting still need verification.
 - The current install has `blackbird_P` and the FADIA baseline needs to be restored for the next test. The packager settings now point to the F: install and automatic numbering is off.
+
+## 2026-12-28 - HT MCP diagnostics
+
+- Code commit `748d5a98f246c8d9bda3b54a6e9da0b4504afc5d` adapts the asset analysis tools from SPReload at `2d030c7`. No SPReload control operations were ported.
+- All 57 Python tests and `test/run.ps1 -Readback` passed, including concurrent stdio sessions, nested reflected properties, USMAP readback, core replacement and the original watcher checks. The 37 dev versions in the HT editor log agreed with the UE 5.6.1 reference. Offline discovery resolved the Blackbird skin to package ID `0x690cfcdf98b1a6d3`.
+- Backed up 0.8.1 (`A524026F4B0AA55008D1504C517460E1009DACF12235BD99A8CC2CF3B766C217`) to `E:\HT Reload\backups\HTReload-20261228-174500\HTReload.core.dll`. Deployed only core 0.9.0 (`B37E06C02814B2868318E790B001EAB698765BE867DA8A0155F4667B78656577`) to the F: install and verified the existing ASI's SHA256. No game launch or publication. Next check the live game on the user's next session.
