@@ -11,7 +11,8 @@
 
 ## Next
 
-- Verify core 0.9.0 on the user's next HT session. Check live object lookup, class and instance readings, mapping quality, registry detection and resident texture/static mesh exports.
+- Validate the HT texture resource and static mesh LOD layouts and guard against reading reflected fields as private resource pointers. Verify actual texture and static mesh files on a live build.
+- Check the initial custom version scan timeout, its effect on other requests, and the skipped type warning in the live mapping dump.
 
 - The packager's automatic numbering is done (see Completed). The commit is local to the packager's repository and not pushed; waiting for the user.
 - Two body material slots have no dynamic material after a reload (see KNOWN_ISSUES). Decide once the user reports whether anything is visibly wrong.
@@ -26,6 +27,7 @@
 
 ## Completed
 
+- Exercised all 12 MCP tools through stdio with a live HT session on 2026-12-28. Validated the player, model, material chains, visibility and USMAP. Both export failures are tracked in KNOWN_ISSUES.
 - Ported 12 read-only asset tools to the local HT project. Built, tested and deployed only the core with a verified backup (2026-12-28).
 
 - 2026-10-10: v0.1.0, sources, build scripts, stand-in host and end-to-end test, deploy script, README, project memory.

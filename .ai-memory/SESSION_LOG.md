@@ -264,3 +264,9 @@
 - Code commit `748d5a98f246c8d9bda3b54a6e9da0b4504afc5d` adapts the asset analysis tools from SPReload at `2d030c7`. No SPReload control operations were ported.
 - All 57 Python tests and `test/run.ps1 -Readback` passed, including concurrent stdio sessions, nested reflected properties, USMAP readback, core replacement and the original watcher checks. The 37 dev versions in the HT editor log agreed with the UE 5.6.1 reference. Offline discovery resolved the Blackbird skin to package ID `0x690cfcdf98b1a6d3`.
 - Backed up 0.8.1 (`A524026F4B0AA55008D1504C517460E1009DACF12235BD99A8CC2CF3B766C217`) to `E:\HT Reload\backups\HTReload-20261228-174500\HTReload.core.dll`. Deployed only core 0.9.0 (`B37E06C02814B2868318E790B001EAB698765BE867DA8A0155F4667B78656577`) to the F: install and verified the existing ASI's SHA256. No game launch or publication. Next check the live game on the user's next session.
+
+## 2026-12-28 - Live HT MCP test
+
+- Tested code `748d5a9` at repository revision `dba27ba589a9b05d1dbe507df2ccb29dc0962798` via the configured stdio MCP server. The local player and controller resolved to Lacrimosa. The visible body held 24 distinct dynamic materials based on 12 material instances. Every direct parent matched its mesh slot. Slots 15 and 21 were hidden on both reads.
+- Ten tools returned usable results. USMAP v4 parsed with 30,621 structs, 4,646 enums and one skipped type. Custom versions returned 110 entries on retry. Texture and static mesh export both stopped before readback. See KNOWN_ISSUES.
+- Saved local reports in the ignored exports directory. No reload, redeployment or game file changes. Next verify the two private asset layouts and the first scan timeout.

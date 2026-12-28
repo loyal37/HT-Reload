@@ -126,6 +126,8 @@
 - Symptom: `vcvars64.bat` prints a line when it cannot find `vswhere.exe` by itself.
 - Handling: `build.ps1` discards all output of `vcvars64.bat`; the build is not affected.
 
-## Live HT asset inspection awaits verification
+## Live HT asset export and scan limits (core 0.9.0, 2026-12-28)
 
-The local stand-in validates reflection, mapping output, the pipe protocol and core replacement. The D3D12 WARP test covers buffer and texture copies. Live HT's private texture, static mesh and renderer layouts remain unverified. The custom version table is a stock reference subset. Unknown GUIDs may come from stock plugins.
+- `ht_export_texture` expects a resource pointer at `Texture2D + 0x128`. Live HT reflection places the 16-byte `AssetUserData` array there. It was empty on the tested hair texture. Validate the layout before any further GPU readback attempts.
+- `ht_export_mesh` only accepts static meshes. For `weapon_lacrimosa_004_01`, the assumed render data at `StaticMesh + 0xF0` led to an invalid LOD array with count 1150161216 and capacity 1. No mesh data was copied. The component was hidden. The correct layout still needs verification.
+- The first live custom version scan and an overlapping inspection timed out. A retry returned 110 entries. The reference is a subset of UE 5.6.1 so unknown GUIDs may come from stock plugins. USMAP output parsed successfully after skipping one type with an invalid reflected name.
