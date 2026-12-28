@@ -8,11 +8,16 @@
 #   - replacing the core while the host runs brings up a new core that still answers commands and
 #     does not mount the container a second time.
 # Keep this file ASCII: Windows PowerShell 5.1 reads BOM-less scripts in the system code page.
+param([switch]$Readback)
 $ErrorActionPreference = 'Stop'
 $root = Split-Path $PSScriptRoot
-& (Join-Path $root 'build.ps1') -Test
+& (Join-Path $root 'build.ps1') -Test -Readback:$Readback
 
 $testRoot = Join-Path $root 'build\test'
+if ($Readback) {
+    & (Join-Path $testRoot 'Readback.exe')
+    if ($LASTEXITCODE -ne 0) { throw 'D3D12 WARP test failed' }
+}
 $win64 = Join-Path $testRoot 'HT\Binaries\Win64'
 $paks = Join-Path $testRoot 'HT\Content\Paks'
 if (Test-Path $paks) { Remove-Item -Recurse -Force $paks }
@@ -63,7 +68,22 @@ function Send-Command([string]$line) {
     }
 }
 
-# The core logs a line starting with this once it is watching for new paks.
+function Test-McpHost([int]$generation) {
+    $python = $env:HTRELOAD_PYTHON
+    if (!$python -and (Test-Path 'D:\Python312\python.exe')) { $python = 'D:\Python312\python.exe' }
+    if (!$python) { $python = (Get-Command python.exe -ErrorAction SilentlyContinue | Select-Object -ExpandProperty Source) }
+    if (!$python -or $python -like '*\WindowsApps\*') {
+        Write-Warning 'Python unavailable, skipping MCP integration checks'
+        return
+    }
+    & $python -B (Join-Path $PSScriptRoot 'mcp_host.py') $process.Id $generation
+    if ($LASTEXITCODE -ne 0) {
+        Set-Content (Join-Path $win64 'host.quit') 'quit'
+        $null = $process.WaitForExit(20000)
+        throw "MCP host test failed in generation $generation"
+    }
+}
+
 $ready = 'Ready:'
 Wait-Log 'the core to become ready' { param($text) $text.Contains($ready) }
 
@@ -102,6 +122,7 @@ $probe = if (Test-Path $report) { Get-Content $report -Raw -Encoding UTF8 } else
 # A second version of the same content makes the first one redundant; the first can then be unmounted.
 Send-Command 'unmount'
 $tooEarly = Read-Shared $answers
+Test-McpHost 0
 Publish 'hot_2_P'
 Wait-Log 'the second version to be mounted' { param($text) (Count $text 'IPakFile') -ge 2 }
 $heldBefore = -not (Test-Deletable (Join-Path $hot 'hot_1_P.ucas'))
@@ -125,6 +146,7 @@ Copy-Item (Join-Path $root 'build\HTReload.core.dll') (Join-Path $win64 'HTReloa
 Wait-Log 'the replaced core to become ready' { param($text) (Count $text $ready) -ge 2 }
 Send-Command 'objects T_Body'
 $objects = Read-Shared $answers
+Test-McpHost 1
 
 Set-Content (Join-Path $win64 'host.quit') 'quit'
 if (-not $process.WaitForExit(20000)) { $process.Kill() }

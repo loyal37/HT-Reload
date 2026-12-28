@@ -18,6 +18,7 @@
 #include <string>
 #include <vector>
 
+#include "diagnostics.h"
 #include "explore.h"
 #include "game_thread.h"
 #include "host.h"
@@ -32,7 +33,7 @@ namespace fs = std::filesystem;
 
 namespace {
 
-const char kVersion[] = "0.8.1";
+const char kVersion[] = "0.9.0";
 
 const CoreHost* g_host = nullptr;
 // Copied in CoreStart: the shell advances its own count as soon as CoreStart returns.
@@ -240,6 +241,7 @@ public:
             handled_.insert(Key(pak));
             mounted_[Key(pak)] = 0;
         }
+        ht::PublishPaks(mounted_);
         Log("%zu paks on disk, taken as mounted", handled_.size());
     }
 
@@ -269,6 +271,7 @@ public:
             handled_.insert(key);
             Mount(pak);
         }
+        ht::PublishPaks(mounted_);
     }
 
 private:
@@ -731,6 +734,9 @@ void Run() {
         return;
     }
 
+    // Asset inspection also works while the watcher is still waiting for its mount handler.
+    CoreHost session{g_host->abi, g_generation, g_host->directory, g_host->log, g_host->gameThreadReady, g_host->runOnGameThread};
+    ht::Diagnostics diagnostics(session, g_stop, paths.paksDir, kVersion);
     Resolver resolver;
     for (int attempt = 1;; ++attempt) {
         image.Refresh();
@@ -738,7 +744,8 @@ void Run() {
             break;
         }
         if (attempt >= 300) {
-            Log("Giving up: the mount handler was never located; no hot reload in this run");
+            Log("Giving up: the mount handler was never located; diagnostics remain available");
+            WaitStop(INFINITE);
             return;
         }
         if (WaitStop(attempt < 15 ? 1000 : 5000)) {

@@ -1,4 +1,5 @@
 #include "objects.h"
+#include "ue_globals.h"
 
 #include <windows.h>
 
@@ -534,4 +535,19 @@ ArenaVector<Region> ObjectSystem::TableRanges() const {
         }
     }
     return ranges;
+}
+
+bool ObjectSystem::Globals(ht::UeGlobals& out) const {
+    ObjectArrayHeader header{};
+    if (!Ready() || !SafeRead(objectArray_, &header, sizeof header) ||
+        !SafeRead(nameBlocks_ - 8, &out.currentNameBlock, sizeof out.currentNameBlock) ||
+        out.currentNameBlock >= kNameMaxBlocks || header.numChunks < 1 || header.numChunks > header.maxChunks ||
+        header.numElements < 1 || header.numElements > header.maxElements) return false;
+    out.gNames = nameBlocks_ - 16;
+    out.gObjects = objectArray_;
+    out.numElements = header.numElements;
+    out.numChunks = header.numChunks;
+    out.itemSize = itemSize_;
+    out.itemPacked = itemPacked_;
+    return true;
 }

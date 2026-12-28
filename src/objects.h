@@ -8,6 +8,8 @@
 #include "arena.h"
 #include "image.h"
 
+namespace ht { struct UeGlobals; }
+
 struct ObjectInfo {
     uintptr_t address = 0;
     uintptr_t klass = 0;
@@ -26,6 +28,7 @@ public:
     // The object table only exists once the engine has initialised its object system, which is well
     // after pak mounting comes up, so this may have to be retried.
     bool Locate(const Image& image);
+    bool Globals(ht::UeGlobals& out) const;
     bool Ready() const { return objectArray_ != 0 && nameBlocks_ != 0; }
 
     // Class, name and raw header of the object at `address`. Needs only the name pool.

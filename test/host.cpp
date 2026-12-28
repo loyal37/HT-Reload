@@ -203,6 +203,46 @@ Class* NewClass(Class* classClass, const char* name, Object* outer, int size) {
     return klass;
 }
 
+// Exercise reflection with a non-default ArrayProperty::Inner and StructProperty::Struct.
+struct MockProperty {
+    void* vtable = nullptr;
+    unsigned* fieldClass = nullptr;
+    void* owner = nullptr;
+    MockProperty* next = nullptr;
+    unsigned name[2]{};
+    unsigned flags[2]{};
+    int dimension = 1;
+    int size;
+    unsigned long long propertyFlags = 0;
+    int replication = 0;
+    int offset;
+    unsigned char padding[0x40]{};
+    void* payload = nullptr;
+
+    MockProperty(const char* kind, const char* field, int bytes, int start, void* value = nullptr)
+        : fieldClass(new unsigned[2]{AddName(kind), 0}), name{AddName(field), 0}, size(bytes), offset(start), payload(value) {}
+};
+static_assert(offsetof(MockProperty, payload) == 0x88);
+
+struct SampleMesh : Object {
+    int* materials = new int[2]{7, 19};
+    int count = 2;
+    int capacity = 2;
+};
+
+void BuildReflection(Class* classClass, Object* package) {
+    auto scriptStruct = NewClass(classClass, "ScriptStruct", package, sizeof(Class));
+    auto material = NewClass(scriptStruct, "SkeletalMaterial", package, sizeof(int));
+    material->structFields[5] = new MockProperty("IntProperty", "Slot", sizeof(int), 0);
+    auto component = NewClass(classClass, "MeshComponent", package, sizeof(SampleMesh));
+    component->structFields[5] = new MockProperty("ArrayProperty", "OverrideMaterials", 16, sizeof(Object),
+        new MockProperty("ObjectProperty", "OverrideMaterials", 8, 0));
+    auto mesh = NewClass(classClass, "SkeletalMesh", package, sizeof(SampleMesh));
+    mesh->structFields[5] = new MockProperty("ArrayProperty", "Materials", 16, sizeof(Object),
+        new MockProperty("StructProperty", "Materials", sizeof(int), 0, material));
+    NewObject<SampleMesh>(mesh, "Sample", package);
+}
+
 const wchar_t kTestPackage[] = L"/game/characters/test/t_body";
 
 // A mounted package with one texture, kept alive directly by one object, through the heap storage
@@ -220,6 +260,7 @@ void BuildObjectSystem() {
     Class* packageClass = NewClass(classClass, "Package", nullptr, sizeof(Object));
     Object* corePackage = NewObject<Object>(packageClass, "/Script/CoreUObject", nullptr);
     classClass->outer = corePackage;
+    BuildReflection(classClass, corePackage);
     packageClass->outer = corePackage;
     Class* objectClass = NewClass(classClass, "Object", corePackage, sizeof(Object));
     NewClass(classClass, "Field", corePackage, sizeof(Field));

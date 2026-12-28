@@ -1,7 +1,7 @@
 # Builds the shell (build\HTReload.asi) and the core (build\HTReload.core.dll), and with -Test the
 # stand-in host used by test\run.ps1.
 # Keep this file ASCII: Windows PowerShell 5.1 reads BOM-less scripts in the system code page.
-param([switch]$Test)
+param([switch]$Test, [switch]$Readback)
 
 $ErrorActionPreference = 'Stop'
 $root = $PSScriptRoot
@@ -26,7 +26,7 @@ function Sources([string]$folder) {
     (Get-ChildItem (Join-Path $root $folder) -Filter *.cpp | ForEach-Object { '"' + $_.FullName + '"' }) -join ' '
 }
 
-Invoke-Cl (Join-Path $out 'obj\core') "/LD $(Sources 'src') /Fe`"$out\HTReload.core.dll`" /link /NOLOGO /INCREMENTAL:NO user32.lib"
+Invoke-Cl (Join-Path $out 'obj\core') "/LD $(Sources 'src') /Fe`"$out\HTReload.core.dll`" /link /NOLOGO /INCREMENTAL:NO user32.lib advapi32.lib version.lib"
 Write-Host "Built $out\HTReload.core.dll"
 # The shell is only rebuilt when its sources changed: every build produces different bytes, and a
 # shell that differs from the deployed one cannot be replaced while the game is running.
@@ -45,4 +45,8 @@ if ($Test) {
     New-Item -ItemType Directory -Force $hostDir | Out-Null
     Invoke-Cl (Join-Path $out 'test\obj') "`"$root\test\host.cpp`" `"$root\src\cityhash.cpp`" /Fe`"$hostDir\HTGame.exe`" /link /NOLOGO /INCREMENTAL:NO user32.lib"
     Write-Host "Built $hostDir\HTGame.exe"
+}
+
+if ($Readback) {
+    Invoke-Cl (Join-Path $out 'test\obj') "`"$root\test\readback.cpp`" `"$root\src\d3d12_readback.cpp`" /Fe`"$out\test\Readback.exe`" /link /NOLOGO /INCREMENTAL:NO d3d12.lib dxgi.lib"
 }

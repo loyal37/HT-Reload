@@ -36,6 +36,9 @@ public:
     // False when the layout of array and struct properties could not be worked out.
     bool Ready() const { return innerOffset_ != 0 && structOffset_ != 0; }
 
+    size_t InnerOffset() const { return innerOffset_; }
+    size_t StructOffset() const { return structOffset_; }
+
     // The class, script struct or function of that name, 0 if there is none.
     uintptr_t FindStruct(const char* name, const char* kind) const;
     // Offset of the property `propertyName` declared by the struct at `owner`, or -1.

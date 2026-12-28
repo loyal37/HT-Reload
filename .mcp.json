@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "ht-reload": {
+      "command": "D:\\Python312\\python.exe",
+      "args": ["mcp\\run_server.py"]
+    }
+  }
+}

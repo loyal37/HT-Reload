@@ -58,6 +58,34 @@ Needs Visual Studio 2022 with the C++ x64 toolset.
 
 The plugin has two parts. The shell `HTReload.asi` is loaded when the game starts and stays. The core `HTReload.core.dll` is loaded by the shell and replaced as soon as the file changes. So the core can be deployed while the game runs; only a changed shell needs the game closed first.
 
+## MCP asset inspection
+
+Core 0.9.0 adds a local Windows named pipe for asset inspection. The MCP server exposes twelve read-only queries and exporters. Exports write files on the client. The existing file commands and automatic reloader run separately.
+
+Open this repository in a trusted Codex session to load `.codex/config.toml`, or use `.mcp.json` with another stdio client. Both configurations launch `mcp/run_server.py` from the repository root with Python 3.12. Adjust the interpreter path for your installation. Install NumPy and Pillow in that interpreter for mesh and PNG exports.
+
+| Task | Tools |
+| --- | --- |
+| Check connectivity and the watcher's package snapshot | `ht_status`, `ht_mods`, `ht_pkgs` |
+| Search local archive indexes and check path conflicts | `ht_inspect_mod_files` |
+| Find loaded assets and inspect reflected types, instances and memory | `ht_find_objects`, `ht_inspect_class`, `ht_inspect_object`, `ht_read_memory` |
+| Export mappings and compare the live registry against UE 5.6.1 | `ht_dump_usmap`, `ht_custom_versions` |
+| Export resident Texture2D and StaticMesh assets | `ht_export_texture`, `ht_export_mesh` |
+
+### Finding a character asset
+
+1. Call `ht_inspect_mod_files` with `{"asset_filter":"blackbird.*skin","include_files":true}`. This also works offline. IoStore package IDs come from export chunks because directory entries can omit parts of runtime paths.
+2. With the character loaded, call `ht_find_objects` with `{"class_name":"SkeletalMesh","name_regex":"blackbird","refresh":true}`. Use the returned `full_path` for `ht_inspect_object`. Set `property_filter` to `Materials` to narrow the result.
+3. Use `ht_dump_usmap` for a mapping file under `exports/HT.usmap`. The version comparison covers a subset of stock GUIDs. Other plugins can register additional GUIDs.
+
+Use `HTRELOAD_GAME_DIR` or `--game-dir` for a different HT root or Binaries/Win64 directory. Use `--pid` when multiple HT cores are running. A startup entry is an assumption based on files present when the watcher started. A successful mount call confirms the call only. Neither establishes which live asset won a conflict.
+
+D3D12 export is experimental and needs a stable, resident resource. Avoid export during loading or streaming. The renderer's producer fence is unavailable. Mesh output supports StaticMesh LODs in PSK and UEModel formats. Skeletal meshes can be inspected through reflection.
+
+### Tests
+
+Run `python -B -m unittest discover -s mcp/tests` with `PYTHONPATH=mcp` from the repository root. The Windows host test runs MCP checks before and after replacing the core. Set `HTRELOAD_PYTHON` to choose the interpreter. Add `-Readback` to `test/run.ps1` for D3D12 WARP buffer and texture tests.
+
 ## The command file
 
 Write a file `HTReload.cmd.txt` into the game's `Win64` folder, one command per line. The core runs it within a second and deletes it; the answers go to `HTReload.out.txt`. `tools\ask.ps1` does this for you.
